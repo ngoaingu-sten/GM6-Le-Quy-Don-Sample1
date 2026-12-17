@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English 6 Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Nunito","Segoe UI",system-ui,sans-serif;min-height:100vh;background:linear-gradient(135deg,#46178f,#8e2de2 45%,#ff4d8d);background-attachment:fixed;color:#2b1650;padding:16px}
+main{max-width:860px;margin:0 auto}
+.card{background:#fff;border-radius:22px;padding:24px;box-shadow:0 10px 0 rgba(0,0,0,.18);margin-bottom:18px}
+.center{text-align:center}
+h1{font-size:2rem;color:#46178f;margin-bottom:8px}
+input{width:100%;font:inherit;font-size:1.15rem;padding:14px;border:3px solid #d9c8ff;border-radius:14px;outline:none}
+input:focus{border-color:#8e2de2}
+.btn{font:inherit;font-weight:800;font-size:1.1rem;border:0;border-radius:14px;padding:13px 30px;margin-top:14px;cursor:pointer;color:#fff;background:#26a65b;box-shadow:0 5px 0 #17723c}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #17723c}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fff;font-weight:800;margin-bottom:8px}
+.pill{background:rgba(0,0,0,.28);border-radius:99px;padding:6px 14px}
+.bar{height:12px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar div{height:100%;background:#ffd02f;transition:width .3s}
+.instr{font-weight:700;color:#8e2de2;margin-bottom:10px}
+.q{font-size:1.4rem;font-weight:800;line-height:1.45;white-space:pre-line}
+.passage{background:#fff8dc;border-left:6px solid #ffb400;border-radius:12px;padding:14px;margin-bottom:14px;max-height:250px;overflow:auto;line-height:1.6}
+.passage p{margin-bottom:8px}
+.passage mark{background:#ffd02f;border-radius:6px;padding:0 4px;font-weight:800}
+.sign{display:block;margin:0 auto 14px;width:100%;max-width:260px;height:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{font:inherit;font-weight:800;font-size:1.2rem;color:#fff;border:0;border-radius:16px;padding:20px 16px;min-height:84px;cursor:pointer;text-align:left;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);transition:transform .1s,opacity .2s}
+.opt:hover:not(:disabled){transform:scale(1.02)}
+.opt:disabled{cursor:default;opacity:.35}
+.opt.right{opacity:1;outline:5px solid #fff;background:#1fb35a!important}
+.opt.wrong{opacity:1;outline:5px solid #fff;background:#d6203a!important}
+.opt u{text-decoration-thickness:3px;text-underline-offset:5px}
+.c0{background:#e8354e}.c1{background:#1368ce}.c2{background:#d89e00}.c3{background:#26890c}
+u{text-underline-offset:4px}
+#fb{margin-top:16px}
+.fb{border-radius:18px;padding:18px;color:#fff;font-weight:700;line-height:1.55;animation:pop .25s}
+.fb.ok{background:#1fb35a;text-align:center;font-size:1.5rem}
+.fb.no{background:#d6203a}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.score{font-size:3.4rem;font-weight:900;color:#ff3d7f}
+.rev{border:2px solid #eadfff;border-left:8px solid #e8354e;border-radius:14px;padding:14px;margin-top:14px;line-height:1.6;text-align:left}
+.rev .q{font-size:1.05rem}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.q{font-size:1.2rem}.card{padding:18px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PET=`<svg class="sign" viewBox="0 0 200 240" role="img" aria-label="Sign: No pets allowed"><rect x="3" y="3" width="194" height="234" rx="12" fill="#fff" stroke="#222" stroke-width="5"/><path fill="#111" d="M55 85h60l12-28 14-4 6 10 16 6-3 12-18 3-9 24v34h-11v-28l-10-4H77l-7 8v24H59v-28l-7-14-12-18 7-5z"/><circle cx="100" cy="90" r="68" fill="none" stroke="#d6141f" stroke-width="12"/><path d="M52 42l96 96" stroke="#d6141f" stroke-width="12"/><text x="100" y="192" text-anchor="middle" font-family="Arial" font-weight="900" font-size="28">NO PETS</text><text x="100" y="222" text-anchor="middle" font-family="Arial" font-weight="900" font-size="24">ALLOWED</text></svg>`;
+const SHOE=`<svg class="sign" viewBox="0 0 260 180" role="img" aria-label="Sign: Caution, safety shoes required"><rect x="3" y="3" width="254" height="174" rx="10" fill="#ffd600" stroke="#111" stroke-width="5"/><rect x="12" y="12" width="236" height="50" fill="#111"/><text x="130" y="50" text-anchor="middle" font-family="Arial" font-weight="900" font-size="36" fill="#ffd600">CAUTION</text><circle cx="58" cy="118" r="42" fill="#111"/><path fill="#fff" d="M45 90h23v28c14 6 24 8 24 20v5H38v-14l7-7z"/><text x="177" y="112" text-anchor="middle" font-family="Arial" font-weight="900" font-size="18">SAFETY SHOES</text><text x="177" y="140" text-anchor="middle" font-family="Arial" font-weight="900" font-size="18">REQUIRED</text></svg>`;
+
+const TET=['Tet is the most important festival in Vietnam. People usually visit their relatives and give each other lucky (25) ______. Children wear new clothes and (26) ______ red envelopes with money. Families eat special dishes and enjoy watching lion dances. Everyone (27) ______ happy and excited. Tet is a great time to (28) ______ with family and friends.'];
+const NT=['Nha Trang is one of the most important tourist hubs of Viet Nam, thanks its beautiful beaches with fine and clean sand and clear ocean water with mild temperatures all year round. There are several resorts - such as Vinpearl, Diamond Bay and Ana Mandara - amusement and water parks, both in the city and on islands off the coast.','The possibly most beautiful street of Nha Trang is Tran Phu along the seaside, sometimes referred to as the Pacific Coast Highway of Vietnam.','Lying off Nha Trang is Hon Tre island (Bamboo island), with a major resort operated by the Vin Group. The Vin Per Cable Car, a gondola lift system, links the mainland to the five-star resort and theme park on Hon Tre island.'];
+
+const I={
+ pron:'Mark the word whose underlined part differs from the other three in pronunciation.',
+ odd:'Choose the word that does not belong to the group.',
+ comp:'Choose the best answer to complete the sentence.',
+ resp:'Choose the best response to complete the conversation.',
+ sign:'Look at the sign and choose the best answer.',
+ cloze:'Read the passage and choose the correct word for each blank.',
+ read:'Read the passage and answer the question.',
+ verb:'Supply the correct form of the verb(s) in brackets. Type the verb form only.',
+ write:'Write the full sentence using the given cues.',
+ cue:'Use the cues to complete the sentence.'
+};
+const Q=[];
+// multiple choice: number, type, question, options, correct index, explanation, extra
+const mc=(n,t,q,o,a,e,x={})=>Q.push({n,t,q,o,a,e,...x});
+// typed answer: number, type, question, pattern, model answer, explanation
+const tx=(n,t,q,re,model,e)=>Q.push({n,t,q,re,model,e});
+
+mc(6,'pron','Which underlined part is pronounced differently?',['o<u>c</u>ean','<u>c</u>eiling','<u>c</u>ity','<u>c</u>ycle'],0,'Chữ "c" trong "ocean" đọc là /ʃ/, còn trong "ceiling, city, cycle" đọc là /s/.');
+mc(7,'pron','Which underlined part is pronounced differently?',['g<u>ar</u>den','m<u>ar</u>ket','y<u>ar</u>d','w<u>ar</u>m'],3,'"ar" trong "warm" đọc là /ɔː/, ba từ còn lại đọc là /ɑː/.');
+mc(8,'odd','Which word does not belong to the group?',['desert','stadium','forest','beach'],1,'"stadium" (sân vận động) là công trình do con người xây, còn lại là cảnh quan thiên nhiên.');
+mc(9,'odd','Which word does not belong to the group?',['table','cupboard','fridge','friend'],3,'"friend" (bạn bè) chỉ người, còn lại là đồ vật trong nhà.');
+mc(10,'comp','Nam is a ________ person. He likes making new things.',['active','careful','generous','creative'],3,'Thích làm ra những thứ mới → "creative" (sáng tạo).');
+mc(11,'comp','You _______ travel alone to the mountain. Please remember to go in group.',['must','should','mustn’t','don’t'],2,'Câu khuyên đi theo nhóm, nên đi một mình là điều cấm → "mustn’t" (không được).');
+mc(12,'comp','We live in a very ________ area. There are a lot of vehicles and noise.',['quiet','convenient','expensive','noisy'],3,'Nhiều xe cộ và tiếng ồn → "noisy" (ồn ào).');
+mc(13,'comp','Look! The boys ________ badminton in the school playground with their PE teacher.',['play','plays','are playing','is playing'],2,'"Look!" → hiện tại tiếp diễn. "The boys" số nhiều → are playing.');
+mc(14,'comp','John goes to a/an ________ school. His classmates are from many countries.',['boarding','overseas','local','international'],3,'Bạn học đến từ nhiều nước → "international school" (trường quốc tế).');
+mc(15,'comp','My mom’s cooking is ________ your mother’s cooking.',['bad than','worse','bader','worse than'],3,'So sánh hơn của "bad" là "worse", đi kèm "than".');
+mc(16,'comp','My brother usually ________ to school every morning.',['walk','walks','is walking','are walking'],1,'"usually, every morning" → hiện tại đơn. Chủ ngữ số ít → walks.');
+mc(17,'comp','A ________ is a large area of land with very little water.',['forest','beach','valley','desert'],3,'Vùng đất rộng, rất ít nước là "desert" (sa mạc).');
+mc(18,'comp','Duc Ba Church is regarded the biggest ________ in Ho Chi Minh City.',['museum','palace','cathedral','temple'],2,'Nhà thờ Đức Bà là "cathedral" (nhà thờ chính tòa).');
+mc(19,'comp','My little sister has big black eyes and a(n) ________ face with chubby cheeks.',['long','round','high','curly'],1,'Má phúng phính đi với khuôn mặt tròn → "round".');
+mc(20,'comp','It is often rainy in Hue, ________ remember to bring along an umbrella.',['but','so','and','or'],1,'Trời hay mưa (nguyên nhân) → nhớ mang ô (kết quả), dùng "so".');
+mc(21,'comp','My neighbor has ________ hair and big brown eyes.',['straight black','black long','curly tall','straight large'],0,'Trật tự tính từ tả tóc: độ dài → kiểu → màu, nên "straight black" đúng. "tall, large" không dùng tả tóc.');
+mc(22,'resp','“Why don’t we go out for drink?” – “________”',['Not at all.','That’s a good idea!','You’re welcome.','Yes, I do.'],1,'"Why don’t we...?" là lời rủ, đồng ý bằng "That’s a good idea!".');
+mc(23,'sign','What does this sign mean?',['You can bring your dogs to this place.','You can’t bring your dogs to this place.','You can feed the dogs here.','You can raise dogs here.'],1,'"No pets allowed" = không được mang thú cưng vào.',{sign:PET});
+mc(24,'sign','What does this sign mean?',['You must wear shoes that can provide protection in this area.','You are allowed to wear shoes in this area.','You should wear shoes in this area because of safety.','You have to keep your shoes safe in this area.'],0,'"Safety shoes required" = bắt buộc (must) mang giày bảo hộ, không chỉ là nên (should).',{sign:SHOE});
+const c={p:TET,title:'HAPPY TET FROM EVERYONE AT SUNNY SCHOOL!'};
+mc(25,'cloze','Choose the word for blank (25).',['trees','pictures','money','wishes'],2,'Cụm "lucky money" = tiền lì xì.',c);
+mc(26,'cloze','Choose the word for blank (26).',['receive','receives','receiving','received'],0,'Nối với "wear" bằng "and", chủ ngữ "Children" số nhiều → receive.',c);
+mc(27,'cloze','Choose the word for blank (27).',['be','is','are','was'],1,'"Everyone" đi với động từ số ít, thì hiện tại → is.',c);
+mc(28,'cloze','Choose the word for blank (28).',['play','cook','travel','celebrate'],3,'Tết là dịp để ăn mừng cùng gia đình, bạn bè → celebrate.',c);
+const r={p:NT,title:'NHA TRANG'};
+mc(29,'read','Why is Nha Trang one of the most important tourist hubs of Vietnam?',['Because it has many beautiful islands and fine sand.','Because it has mild temperatures in the summer.','Because it has beautiful beaches and clear, clean water.','Because it has large beaches and clear water.'],2,'Đoạn 1: bãi biển đẹp, cát mịn sạch và nước biển trong.',r);
+mc(30,'read','Diamond Bay is the name of a / an __________.',['resort','amusement park','island','water park'],0,'Đoạn 1: "several resorts - such as Vinpearl, Diamond Bay and Ana Mandara".',r);
+mc(31,'read','The Pacific Coast Highway of Viet Nam refers to ________ in Nha Trang.',['Hon Tre Island','Vinpearl Group','Ana Mandara Resort','Tran Phu Street'],3,'Đoạn 2: đường Trần Phú được gọi là Pacific Coast Highway of Vietnam.',r);
+mc(32,'read','The word “clean” in the first line is opposite in meaning to ________.',['messy','vague','crowded','dirty'],3,'Trái nghĩa với "clean" (sạch) là "dirty" (bẩn).',r);
+tx(33,'verb','Look! Mai (draw) ________ a beautiful picture of her school.',/^(mai )?is drawing$/,'is drawing','"Look!" → hiện tại tiếp diễn: is + V-ing.');
+tx(34,'verb','He often (have) ________ breakfast late on Sundays.',/^(he )?(often )?has$/,'has','"often" → hiện tại đơn, chủ ngữ "He" → has.');
+tx(35,'verb','They (not play) ________ football today because it is raining.',/^(they )?are not playing$/,'are not playing / aren’t playing','Trời đang mưa, nói về hôm nay → hiện tại tiếp diễn phủ định: are not + V-ing.');
+tx(36,'verb','What time (Mai / have) ________ English class on Tuesday?\n(Type the missing words, e.g. “… Mai …”)',/^does mai have$/,'does Mai have','Lịch học cố định → hiện tại đơn, câu hỏi: does + Mai + have.');
+tx(37,'write','I / think / Ha Giang / a wonderful / tourist attraction / Viet Nam /.',/^i think (that )?ha ?giang is a wonderful tourist attraction (in|of) viet nam$/,'I think Ha Giang is a wonderful tourist attraction in Viet Nam.','Cần thêm động từ "is" sau Ha Giang và giới từ "in" trước Viet Nam.');
+tx(38,'write','You / mustn’t / forget / take / necessary / things / your trip /.',/^you must not forget to (take|bring) (all )?(the )?necessary things (for|on|in) your trip$/,'You mustn’t forget to take necessary things for your trip.','Cấu trúc "forget to + V" (quên làm gì), thêm "for/on" trước "your trip".');
+tx(39,'cue','Ha Long / excellent / place / enjoy / fresh seafood.',/^ha ?long is an excellent place (to enjoy|for enjoying) (the )?fresh seafood$/,'Ha Long is an excellent place to enjoy fresh seafood.','Cấu trúc: S + is + an excellent place + to V. Dùng "an" trước "excellent".');
+tx(40,'cue','you / want / play / soccer / the stadium / my team / every Thursday?',/^do you want to play soccer ((at|in) the stadium with my team|with my team (at|in) the stadium) (every thursday|on thursdays)$/,'Do you want to play soccer at the stadium with my team every Thursday?','Câu hỏi hiện tại đơn: Do you want to + V...? Thêm "at" trước sân vận động và "with" trước "my team".');
+
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/\baren't\b/g,'are not').replace(/\bisn't\b/g,'is not').replace(/\bmustn't\b/g,'must not').replace(/\bthey're\b/g,'they are').replace(/[.,!?;:"“”]/g,' ').replace(/\bvietnam\b/g,'viet nam').replace(/\s+/g,' ').trim();
+
+let ac,name='',idx=0,score=0,streak=0,wrong=[],locked=false;
+function beep(ok){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    ac.resume();
+    (ok?[523,659,784,1047]:[220,160]).forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain(),d=ok?.09:.2,t=ac.currentTime+i*d;
+      o.type=ok?'triangle':'sawtooth';o.frequency.value=f;
+      g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.08);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.1);
+    });
+  }catch(e){}
+}
+
+function start(){
+  app.innerHTML=`<div class="card center" style="margin-top:8vh"><div style="font-size:4rem">🚀</div><h1>English 6 Quiz</h1><p style="margin-bottom:18px">Semester 1 Review · ${Q.length} questions</p>
+  <form id="f" novalidate><input id="n" placeholder="Enter your name" maxlength="40" autocomplete="off" aria-label="Student name" value="${esc(name)}"><div id="err" style="color:#d6203a;font-weight:700;min-height:24px;margin-top:6px"></div><button class="btn">Start Quiz ▶</button></form></div>`;
+  document.getElementById('f').onsubmit=e=>{
+    e.preventDefault();
+    const v=document.getElementById('n').value.trim();
+    if(!v){document.getElementById('err').textContent='Please enter your name first.';return}
+    name=v;idx=score=streak=0;wrong=[];
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    show();
+  };
+}
+
+function passage(q){
+  if(!q.p)return'';
+  const body=q.p.map(t=>`<p>${t.replace(`(${q.n}) ______`,`<mark>(${q.n}) ______</mark>`)}</p>`).join('');
+  return `<div class="passage"><b>${q.title}</b>${body}</div>`;
+}
+
+function show(){
+  const q=Q[idx];locked=false;
+  app.innerHTML=`<div class="top"><span class="pill">👤 ${esc(name)}</span><span class="pill">${idx+1} / ${Q.length}</span><span class="pill">⭐ ${score} · 🔥 ${streak}</span></div>
+  <div class="bar"><div style="width:${idx/Q.length*100}%"></div></div>
+  <div class="card"><div class="instr">Question ${q.n} · ${I[q.t]}</div>${passage(q)}${q.sign||''}<div class="q">${q.q}</div></div>
+  <div id="ans"></div><div id="fb" aria-live="polite"></div>`;
+  const ans=document.getElementById('ans');
+  if(q.o){
+    ans.className='grid';
+    q.o.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.className='opt c'+i;b.innerHTML='ABCD'[i]+'. '+o;
+      b.onclick=()=>answer(i);ans.appendChild(b);
+    });
+  }else{
+    ans.innerHTML=`<form class="card center" id="tf" novalidate><input id="t" placeholder="Type your answer here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="sub">Submit</button></form>`;
+    document.getElementById('tf').onsubmit=e=>{
+      e.preventDefault();
+      const v=document.getElementById('t').value.trim();
+      if(v)answer(v);
+    };
+    document.getElementById('t').focus();
+  }
+  window.scrollTo(0,0);
+}
+
+function answer(v){
+  if(locked)return;locked=true;
+  const q=Q[idx],ok=q.o?v===q.a:q.re.test(norm(v));
+  if(q.o){
+    document.querySelectorAll('.opt').forEach((b,i)=>{
+      b.disabled=true;
+      if(i===v)b.classList.add(ok?'right':'wrong');
+    });
+  }else{
+    document.getElementById('t').disabled=true;
+    document.getElementById('sub').disabled=true;
+  }
+  if(ok){score++;streak++}else{streak=0;wrong.push({q,v})}
+  beep(ok);
+  const fb=document.getElementById('fb');
+  fb.innerHTML=ok?'<div class="fb ok">✅ Correct!</div>':`<div class="fb no">❌ Incorrect<br>${q.e}</div>`;
+  const b=document.createElement('button');
+  b.className='btn';b.textContent=idx<Q.length-1?'Next ▶':'See Results 🏁';
+  b.onclick=()=>{idx++;idx<Q.length?show():end()};
+  fb.appendChild(b);
+  b.focus({preventScroll:true});
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function end(){
+  const pct=Math.round(score/Q.length*100);
+  const msg=pct>=90?'Outstanding! 🏆':pct>=70?'Great job! 🎉':pct>=50?'Good effort! 👍':'Keep practising! 💪';
+  const list=wrong.map(({q,v})=>{
+    const yours=q.o?'ABCD'[v]+'. '+q.o[v]:esc(v);
+    const right=q.o?'ABCD'[q.a]+'. '+q.o[q.a]:q.model;
+    return `<div class="rev">${q.sign||''}<div class="q">Question ${q.n}: ${q.q}</div><div>❌ <b>Your answer:</b> ${yours}</div><div>✅ <b>Correct answer:</b> ${right}</div><div>💡 ${q.e}</div></div>`;
+  }).join('');
+  app.innerHTML=`<div class="card center"><h1>${msg}</h1><h2>${esc(name)}</h2><div class="score">${pct}%</div><p><b>${score} / ${Q.length}</b> correct answers</p><button class="btn" id="again">Play Again 🔁</button></div>
+  <div class="card"><h2>${wrong.length?'Review your mistakes ('+wrong.length+')':'Perfect score! No mistakes 🌟'}</h2>${list}</div>`;
+  document.getElementById('again').onclick=start;
+  window.scrollTo(0,0);
+}
+start();
+</script>
+</body>
+</html>
